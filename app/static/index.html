@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceHand | Smart Attendance &amp; Capture Studio</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--text:#18203a;--muted:#667085;--line:#e2e6f0;--brand:#4263eb;--brand2:#7048e8;--ok:#2f9e44;--warn:#e8590c;--bad:#e03131}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--text:#e8ebf5;--muted:#98a2bd;--line:#283050;--brand:#748ffc;--brand2:#9775fa}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:18px 20px 64px}
+.top{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem}
+.logo b{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.1rem}
+.srv{font-size:.8rem;opacity:.95;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#adb5bd}.dot.on{background:#69db7c}
+.hero{max-width:1040px;margin:18px auto 0}
+.hero h1{margin:0 0 6px;font-size:1.6rem}.hero p{margin:0;opacity:.92;max-width:620px;font-size:.95rem}
+main{max-width:1040px;margin:-44px auto 30px;padding:0 16px;display:grid;gap:16px;grid-template-columns:1.05fr .95fr}
+@media(max-width:780px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(20,30,80,.08)}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.badge{position:absolute;top:10px;left:10px;font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff}
+.badge.rec{background:var(--bad);animation:bl 1s infinite}@keyframes bl{50%{opacity:.5}}
+.devs{display:grid;gap:6px;margin-top:10px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+select,input[type=text],input[type=email],input[type=date]{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:.92rem}
+select option{color:#000}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:12px}
+.tabs button{flex:1;padding:8px 4px;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;font-size:.88rem;font-weight:600}
+.tabs button.active{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.panel{display:none}.panel.active{display:block}
+.status{padding:14px;border-radius:12px;border:1px solid var(--line);min-height:86px}
+.status .big{font-weight:700;font-size:1.05rem;margin-bottom:3px}
+.status.ok{border-color:var(--ok);background:rgba(47,158,68,.08)}.status.ok .big{color:var(--ok)}
+.status.warn{border-color:var(--warn);background:rgba(232,89,12,.08)}.status.warn .big{color:var(--warn)}
+.status.bad{border-color:var(--bad);background:rgba(224,49,49,.08)}.status.bad .big{color:var(--bad)}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:.78rem;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn.red{background:var(--bad)}.btn.sm{padding:5px 9px;font-size:.78rem;background:var(--bad)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1;min-width:110px}
+.meter{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .08s}
+.chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:.88rem}
+.caps{display:grid;gap:10px;max-height:300px;overflow-y:auto}
+.cap{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.82rem}
+.cap img,.cap video{width:100%;border-radius:8px;display:block;transform:none}.cap audio{width:100%}
+.cap a{color:var(--brand);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
+.tw{overflow:auto;max-height:230px}h3{margin:14px 0 6px;font-size:.92rem}
+.hint{color:var(--muted);font-size:.8rem;margin:8px 0 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><b>&#9995;</b> FaceHand</div>
+    <div class="srv"><span class="dot" id="srvDot"></span><span id="srvTxt">Checking server...</span></div>
+  </div>
+  <div class="hero">
+    <h1>Smart attendance, contactless.</h1>
+    <p>Face + hand verification for attendance. The Studio tab lets anyone pick a camera or microphone on their own computer and capture photos, video or voice.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <span class="badge" id="badge">Camera off</span>
+    </div>
+    <div class="devs">
+      <div><label for="camSel">Camera</label><select id="camSel"></select></div>
+    </div>
+    <p class="hint" id="camHint">Allow camera access when the browser asks.</p>
+    <canvas id="canvas" hidden></canvas>
+  </section>
+
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button data-tab="attendance" class="active">Attendance</button>
+      <button data-tab="register">Register</button>
+      <button data-tab="records">Records</button>
+      <button data-tab="studio">Studio</button>
+    </div>
+
+    <div class="panel active" id="tab-attendance">
+      <div class="status" id="status"><div class="big">Starting camera...</div><div id="statusMsg"></div></div>
+      <div class="chips"><span class="chip" id="chipFace">Face</span><span class="chip" id="chipHand">Hand</span><span class="chip" id="chipId">Identified</span></div>
+      <div class="row"><button class="btn ghost" id="vtog">Voice: On</button></div>
+      <p class="hint">Stand in front of the camera and raise your open hand next to your face.</p>
+    </div>
+
+    <div class="panel" id="tab-register">
+      <label for="name">Full name</label><input type="text" id="name" maxlength="100" placeholder="e.g. Ayushman Pratap Singh">
+      <label for="email">Email (optional)</label><input type="email" id="email" maxlength="120" placeholder="name@example.com">
+      <div class="row"><button class="btn" id="regBtn">Capture &amp; Register</button></div>
+      <div class="status" id="regStatus" style="margin-top:12px;display:none"></div>
+      <p class="hint">Look straight at the camera in good light. 6 photos are taken automatically.</p>
+    </div>
+
+    <div class="panel" id="tab-records">
+      <label for="dateFilter">Date (leave empty for all)</label><input type="date" id="dateFilter">
+      <div class="row"><button class="btn" id="loadBtn">Load records</button></div>
+      <h3>Attendance</h3><div class="tw"><table id="attTable"></table></div>
+      <h3>Registered users</h3><div class="tw"><table id="userTable"></table></div>
+    </div>
+
+    <div class="panel" id="tab-studio">
+      <label for="micSel">Microphone</label><select id="micSel"></select>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="row"><button class="btn ghost" id="micBtn">Enable microphone</button></div>
+      <div class="row">
+        <button class="btn" id="snapBtn">Take photo</button>
+        <button class="btn" id="vidBtn">Record video</button>
+        <button class="btn" id="voiceBtn">Record voice</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="withAudio" checked> Include sound in video</label>
+      <p class="hint" id="recInfo"></p>
+      <h3>Captures</h3><div class="caps" id="caps"></div>
+      <p class="hint">Captures stay in your browser and are not uploaded. Use Download to save them.</p>
+    </div>
+  </section>
+</main>
+<footer>Works on any computer with a camera or microphone. Browsers allow them only on HTTPS or localhost.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const video=$("video"),canvas=$("canvas");
+let tab="attendance",busy=false,camStream=null,micStream=null,rec=null,chunks=[],tick0=0,tickId=null,audioCtx=null,meterOn=false;
+
+/* ---------- devices ---------- */
+function fillSel(sel,list,cur,name){
+  sel.innerHTML="";
+  list.forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||`${name} ${i+1}`;if(d.deviceId===cur)o.selected=true;sel.appendChild(o)});
+  if(!list.length){const o=document.createElement("option");o.textContent=`No ${name.toLowerCase()} found`;sel.appendChild(o)}
+}
+async function listDevices(){
+  const d=await navigator.mediaDevices.enumerateDevices();
+  const cur=camStream&&camStream.getVideoTracks()[0]?camStream.getVideoTracks()[0].getSettings().deviceId:"";
+  const mcur=micStream&&micStream.getAudioTracks()[0]?micStream.getAudioTracks()[0].getSettings().deviceId:$("micSel").value;
+  fillSel($("camSel"),d.filter(x=>x.kind==="videoinput"),cur,"Camera");
+  fillSel($("micSel"),d.filter(x=>x.kind==="audioinput"),mcur,"Microphone");
+}
+async function startCam(id){
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:false});
+    video.srcObject=camStream;$("badge").textContent="LIVE";$("camHint").textContent="Camera is on.";
+    await listDevices();
+  }catch(e){setStatus("bad","Camera not available","Allow camera permission, close other apps using it, and use HTTPS or localhost.");$("badge").textContent="Camera off"}
+}
+$("camSel").onchange=e=>startCam(e.target.value);
+if(navigator.mediaDevices)navigator.mediaDevices.ondevicechange=()=>listDevices();
+
+function grab(q,maxSide){
+  const w=video.videoWidth,h=video.videoHeight,s=maxSide?Math.min(1,maxSide/Math.max(w,h)):1;
+  canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);
+  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+  return new Promise(r=>canvas.toBlob(r,"image/jpeg",q));
+}
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  tab=t;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+t));
+  if(t==="records")loadRecords();
+  history.replaceState(null,"","#"+t);
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- server status ---------- */
+async function ping(){
+  try{const r=await fetch("/health");$("srvDot").classList.toggle("on",r.ok);$("srvTxt").textContent=r.ok?"Server online":"Server error"}
+  catch{$("srvDot").classList.remove("on");$("srvTxt").textContent="Server offline"}
+}
+setInterval(ping,10000);ping();
+
+/* ---------- admin PIN ---------- */
+async function api(path,opts={}){
+  opts.headers=Object.assign({},opts.headers,{"X-Admin-Pin":sessionStorage.getItem("pin")||""});
+  let r=await fetch(path,opts);
+  if(r.status===401){
+    const pin=prompt("Admin PIN:");if(pin===null)return r;
+    sessionStorage.setItem("pin",pin);opts.headers["X-Admin-Pin"]=pin;r=await fetch(path,opts);
+    if(r.status===401)sessionStorage.removeItem("pin");
+  }
+  return r;
+}
+const errText=async r=>{try{return (await r.json()).detail||"Request failed"}catch{return "Request failed"}};
+
+/* ---------- attendance ---------- */
+function setStatus(kind,big,msg){const s=$("status");s.className="status "+kind;s.querySelector(".big").textContent=big;$("statusMsg").textContent=msg||""}
+const chip=(id,on)=>$(id).classList.toggle("on",!!on);
+async function loop(){
+  if(busy||tab!=="attendance"||!video.videoWidth||rec)return;
+  busy=true;
+  try{
+    const fd=new FormData();fd.append("frame",await grab(0.8,480),"frame.jpg");
+    const r=await fetch("/api/recognize",{method:"POST",body:fd});if(!r.ok)throw 0;
+    const d=await r.json();
+    chip("chipFace",d.face_found);chip("chipHand",d.hand_found);chip("chipId",d.recognized);
+    const k={marked:"ok",already:"ok",show_hand:"warn",unknown:"bad",no_users:"warn"}[d.status]||"";
+    const t={marked:"Attendance marked",already:"Already marked",show_hand:"Show your hand",unknown:"Unknown person",no_face:"Waiting for face...",no_users:"No users"}[d.status]||d.status;
+    setStatus(k,t,d.message);announce(d);
+  }catch(e){setStatus("bad","Server not reachable","Retrying...")}
+  finally{busy=false}
+}
+/* ---------- voice greeting ---------- */
+const SAY_UNKNOWN="Something is waiting";   /* what to say for a person who is not registered */
+let voiceOn=true,lastSay={key:"",t:0};
+function say(text){
+  if(!voiceOn||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.95;speechSynthesis.speak(u);
+}
+function announce(d){
+  let key,text;
+  if(d.status==="marked"){key="m:"+d.name;text="Hello "+d.name+", your attendance is marked"}
+  else if(d.recognized){key="r:"+d.name;text="Hello "+d.name}
+  else if(d.status==="unknown"){key="u";text=SAY_UNKNOWN}
+  else return;
+  const now=Date.now();
+  if(key===lastSay.key&&now-lastSay.t<15000)return;
+  lastSay={key,t:now};say(text);
+}
+$("vtog").onclick=()=>{voiceOn=!voiceOn;$("vtog").textContent="Voice: "+(voiceOn?"On":"Off");if(voiceOn)say("Voice is on");else speechSynthesis.cancel()};
+document.addEventListener("click",()=>{if(window.speechSynthesis)speechSynthesis.resume()},{once:true});
+
+setInterval(loop,1000);
+
+/* ---------- register ---------- */
+$("regBtn").onclick=async()=>{
+  const name=$("name").value.trim(),box=$("regStatus");
+  const show=(k,t)=>{box.style.display="block";box.className="status "+k;box.innerHTML="";const d=document.createElement("div");d.textContent=t;box.appendChild(d)};
+  if(!name)return show("warn","Please enter a name.");
+  if(!video.videoWidth)return show("bad","Camera is not ready.");
+  $("regBtn").disabled=true;
+  try{
+    const fd=new FormData();fd.append("name",name);fd.append("email",$("email").value.trim());
+    for(let i=0;i<6;i++){show("warn",`Capturing photo ${i+1} of 6...`);fd.append("frames",await grab(0.9,640),`f${i}.jpg`);await new Promise(r=>setTimeout(r,450))}
+    show("warn","Uploading...");
+    const r=await api("/api/register",{method:"POST",body:fd});
+    if(r.ok){show("ok",(await r.json()).message);$("name").value="";$("email").value=""}else show("bad",await errText(r));
+  }catch(e){show("bad","Could not reach the server.")}
+  finally{$("regBtn").disabled=false}
+};
+
+/* ---------- records ---------- */
+function fillTable(tbl,heads,rows,del){
+  tbl.innerHTML="";const hr=tbl.insertRow();
+  heads.forEach(h=>{const th=document.createElement("th");th.textContent=h;hr.appendChild(th)});
+  rows.forEach(row=>{
+    const tr=tbl.insertRow();row.cells.forEach(c=>{tr.insertCell().textContent=c});
+    if(del){const b=document.createElement("button");b.className="btn sm";b.textContent="Delete";b.onclick=()=>del(row.id);tr.insertCell().appendChild(b)}
+  });
+  if(!rows.length){const td=tbl.insertRow().insertCell();td.colSpan=heads.length;td.textContent="No data"}
+}
+async function loadRecords(){
+  const date=$("dateFilter").value;
+  const a=await api("/api/attendance"+(date?"?date="+date:""));
+  if(a.ok)fillTable($("attTable"),["Name","Date","Time","Status"],(await a.json()).map(x=>({cells:[x.name,x.date,x.time,x.status]})));
+  else fillTable($("attTable"),["Error"],[{cells:[await errText(a)]}]);
+  const u=await api("/api/users");
+  if(u.ok)fillTable($("userTable"),["Name","Email","Registered",""],(await u.json()).map(x=>({id:x.id,cells:[x.name,x.email||"-",x.created_at]})),
+    async id=>{if(confirm("Delete this user and their records?")){await api("/api/users/"+id,{method:"DELETE"});loadRecords()}});
+}
+$("loadBtn").onclick=loadRecords;
+
+/* ---------- studio: microphone ---------- */
+async function startMic(){
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  const id=$("micSel").value;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:id&&id!=="undefined"?{deviceId:{exact:id},echoCancellation:true}:{echoCancellation:true},video:false});
+    $("micBtn").textContent="Microphone on";await listDevices();startMeter();return true;
+  }catch(e){$("recInfo").textContent="Microphone not available. Allow permission and select a device.";return false}
+}
+$("micBtn").onclick=startMic;$("micSel").onchange=()=>{if(micStream)startMic()};
+function startMeter(){
+  if(!micStream||meterOn)return;
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const an=audioCtx.createAnalyser();an.fftSize=512;audioCtx.createMediaStreamSource(micStream).connect(an);
+  const buf=new Uint8Array(an.fftSize);meterOn=true;
+  (function draw(){
+    if(!micStream||!micStream.active){meterOn=false;$("meter").style.width="0";return}
+    an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));
+    $("meter").style.width=Math.min(100,m/128*160)+"%";requestAnimationFrame(draw);
+  })();
+}
+
+/* ---------- studio: capture ---------- */
+const stamp=()=>new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
+function addCapture(kind,blob,ext){
+  const url=URL.createObjectURL(blob),box=document.createElement("div");box.className="cap";
+  const el=document.createElement(kind==="photo"?"img":kind==="voice"?"audio":"video");
+  el.src=url;if(kind!=="photo")el.controls=true;box.appendChild(el);
+  const a=document.createElement("a");a.href=url;a.download=`${kind}-${stamp()}.${ext}`;a.textContent="Download "+a.download;
+  const p=document.createElement("div");p.style.marginTop="6px";p.appendChild(a);box.appendChild(p);
+  $("caps").prepend(box);
+}
+$("snapBtn").onclick=async()=>{
+  if(!video.videoWidth)return($("recInfo").textContent="Camera is not ready.");
+  addCapture("photo",await grab(0.95,0),"jpg");
+};
+function recUI(on,kind){
+  $("badge").className="badge"+(on&&kind==="video"?" rec":"");
+  $("badge").textContent=on&&kind==="video"?"REC":"LIVE";
+  $("vidBtn").textContent=on&&kind==="video"?"Stop video":"Record video";
+  $("voiceBtn").textContent=on&&kind==="voice"?"Stop voice":"Record voice";
+  $("vidBtn").disabled=on&&kind==="voice";$("voiceBtn").disabled=on&&kind==="video";$("snapBtn").disabled=on&&kind==="voice";
+  clearInterval(tickId);
+  if(on){tick0=Date.now();tickId=setInterval(()=>{$("recInfo").textContent="Recording... "+Math.floor((Date.now()-tick0)/1000)+" s"},250)}
+  else $("recInfo").textContent="";
+}
+async function toggleRec(kind){
+  if(rec){rec.stop();return}
+  if(!window.MediaRecorder)return($("recInfo").textContent="This browser cannot record. Try Chrome, Edge or Firefox.");
+  if((kind==="voice"||$("withAudio").checked)&&!(micStream&&micStream.active)&&!(await startMic()))return;
+  const tracks=kind==="voice"?micStream.getAudioTracks():[...camStream.getVideoTracks(),...($("withAudio").checked&&micStream?micStream.getAudioTracks():[])];
+  if(!tracks.length)return($("recInfo").textContent="Camera is not ready.");
+  const pref=kind==="voice"?["audio/webm;codecs=opus","audio/mp4","audio/webm"]:["video/webm;codecs=vp9,opus","video/webm","video/mp4"];
+  const mime=pref.find(m=>MediaRecorder.isTypeSupported(m));
+  rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime}:undefined);chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const t=rec.mimeType||mime||"";addCapture(kind,new Blob(chunks,{type:t}),t.includes("mp4")?"mp4":"webm");rec=null;recUI(false)};
+  rec.start();recUI(true,kind);
+}
+$("vidBtn").onclick=()=>toggleRec("video");$("voiceBtn").onclick=()=>toggleRec("voice");
+
+/* ---------- start ---------- */
+const h=location.hash.slice(1);if(["attendance","register","records","studio"].includes(h))showTab(h);
+if(!navigator.mediaDevices)setStatus("bad","Camera not supported","Open this page on HTTPS or localhost.");else startCam();
+</script>
+</body>
+</html>
