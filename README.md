@@ -1,4 +1,4 @@
-# Hand & Face Recognition Attendance System
+﻿# Hand & Face Recognition Attendance System
 
 A contactless smart attendance web app. A person stands in front of a camera, the system **recognises their face** and checks that a **hand is raised**, then marks attendance automatically. It also includes a **Capture Studio** where any user can pick a camera or microphone on their own computer and take photos or record video and voice.
 
@@ -53,7 +53,7 @@ Browser camera --frame (JPEG)--> FastAPI server
 Use Python 3.10, 3.11 or 3.12 (MediaPipe does not support 3.13 or newer yet).
 
 ```bash
-git clone https://github.com/<your-username>/hand-face-recognition-attendance.git
+git clone https://github.com/Apratap2004/hand-face-recognition-attendance.git
 cd hand-face-recognition-attendance
 python -m venv venv
 venv\Scripts\activate          # Windows   (Linux/macOS: source venv/bin/activate)
